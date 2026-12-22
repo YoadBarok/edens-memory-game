@@ -1,14 +1,9 @@
-version: '3.8'
-
 services:
-  react-app:
-    env_file:
-      - .env
-    build: .
+  web:
+    build:
+      context: .
+      args:
+        # Taken from .env (see .env.example).
+        VITE_BACKEND_URL: ${VITE_BACKEND_URL}
     ports:
-      - "3000:3000"
-    volumes:
-      - .:/app
-      - /app/node_modules
-    environment:
-      - CHOKIDAR_USEPOLLING=true
+      - "3000:80"

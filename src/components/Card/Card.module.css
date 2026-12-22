@@ -1,0 +1,41 @@
+.card {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: content-box;
+  padding: 0;
+  margin: 5px;
+  max-width: none;
+  color: inherit;
+  border: 1px solid black;
+  border-radius: 5px;
+  aspect-ratio: 1/1;
+  cursor: pointer;
+  transition: background-color 0.5s;
+}
+
+.card:disabled {
+  cursor: default;
+}
+
+.large {
+  height: 9vh;
+  font-size: 6vh;
+}
+
+.small {
+  height: 6vh;
+  font-size: 4vh;
+}
+
+.hidden {
+  background-color: rgb(221, 98, 204);
+}
+
+.revealed {
+  background-color: rgb(246, 167, 230);
+}
+
+.matched {
+  background-color: rgb(123, 232, 179);
+}

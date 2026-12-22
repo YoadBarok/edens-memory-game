@@ -1,0 +1,20 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.label {
+  font-weight: bold;
+  line-height: 5vh;
+  margin: 1em 0;
+}
+
+.input {
+  text-align: center;
+  width: 25vw;
+  max-width: 300px;
+  height: 3vh;
+  font-size: 2.5vh;
+}

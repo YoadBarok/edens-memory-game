@@ -1,0 +1,11 @@
+.button {
+  margin-bottom: 4vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 7vh;
+  width: 15vw;
+  font-size: 7vh;
+  background-color: inherit;
+  border: none;
+}

@@ -1,0 +1,13 @@
+.result {
+  color: var(--eden-pink);
+  display: flex;
+  font-size: 1.5em;
+  flex-direction: column;
+  justify-content: start;
+}
+
+.result h4,
+.result h5,
+.result p {
+  margin: 0.4em 0;
+}

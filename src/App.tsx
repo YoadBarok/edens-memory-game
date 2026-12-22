@@ -1,118 +1,105 @@
-import "./css/App.css";
-import { Board } from "./components/board";
-import { chooseImages } from "./utils/images";
-import { SquareMapContext } from "./context";
-import { useEffect, useState } from "react";
-import { SizeSelector } from "./components/selectors/sizeSelector";
-import { GameModeSelector } from "./components/selectors/gameModeSelector";
-import { ResetButton } from "./components/resetButton";
-import { fetchImages } from "./services/imagesService";
-import { Result } from "./components/score/result";
-import { calculateScore } from "./utils/calculateScore";
-import { HighScore } from "./components/score/highScore";
-import { Spinner } from "./components/spinner";
-import { getTopTenScores } from "./services/scoreService";
-import { HighScores } from "./types";
+import { useCallback } from "react";
+import { getTopTenScores } from "./api/scores";
+import { Board } from "./components/Board/Board";
+import { ErrorMessage } from "./components/ErrorMessage/ErrorMessage";
+import { GameModeSelector } from "./components/GameModeSelector/GameModeSelector";
+import { HighScores } from "./components/HighScores/HighScores";
+import { ResetButton } from "./components/ResetButton/ResetButton";
+import { Result } from "./components/Result/Result";
+import { SizeSelector } from "./components/SizeSelector/SizeSelector";
+import { Spinner } from "./components/Spinner/Spinner";
+import { Stats } from "./components/Stats/Stats";
+import { GAME_MODES } from "./constants/gameModes";
+import { useMemoryGame } from "./game/useMemoryGame";
+import { useAsync } from "./hooks/useAsync";
+import styles from "./App.module.css";
 
 function App() {
-  const [getAttemptCount, setAttemptCount] = useState(0);
-  const [getTime, setTime] = useState(0);
-  const [getSelectedSize, setSelectedSize] = useState<number>(0);
-  const [shouldShowBoard, setShouldShowBoard] = useState(false);
-  const [getImages, setImages] = useState<string[]>([]);
-  const [isGameModeSelected, setIsGameModeSelected] = useState(false);
-  const [squaresMap] = useState(new Map());
-  const [isGameCompleted, setGameCompleted] = useState(false);
-  const [highScores, setHighScores] = useState<HighScores>({
-    four: [],
-    six: [],
-  });
-  const [isLoading, setIsLoading] = useState(true);
-  const screenSize = window.screen.width;
+  const game = useMemoryGame();
+  const { state } = game;
+  const highScores = useAsync(getTopTenScores);
+  const { reset: resetGame } = game;
+  const { reload: reloadHighScores } = highScores;
 
-  useEffect(() => {
-    const fetchHighScores = async () => {
-      const scores = await getTopTenScores();
-      setHighScores(scores);
-      setIsLoading(false);
-    };
-    fetchHighScores();
-  }, []);
+  const startOver = useCallback(() => {
+    resetGame();
+    reloadHighScores();
+  }, [resetGame, reloadHighScores]);
 
-  useEffect(() => {
-    const fetchAndSetImages = async () => {
-      if (getSelectedSize) {
-        const images = await fetchImages();
-        const chosenImages = chooseImages(getSelectedSize, images);
-
-        setImages(chosenImages);
-      }
-    };
-
-    fetchAndSetImages();
-  }, [getSelectedSize]);
-
-  useEffect(() => {
-    if (
-      getSelectedSize &&
-      getImages?.length &&
-      !isGameCompleted &&
-      getSelectedSize !== 0
-    ) {
-      setShouldShowBoard(true);
-    } else {
-      setShouldShowBoard(false);
-    }
-  }, [getSelectedSize, getImages, isGameCompleted]);
-
-  return (
-    <div className="App">
-      <div className={`spinner ${!isLoading && "hidden-element"}`}>
-        <Spinner width={screenSize < 400 ? "100" : "165"} strokeWidth="4" />
-      </div>
-      <div className={`main ${!isLoading && "visible-element"}`}>
-        {!isGameModeSelected && (
-          <div>
-            <div className="mode-selector">
-              <GameModeSelector setIsGameModeSelected={setIsGameModeSelected} />
-            </div>
-            <div className="score-board">
-              <HighScore four={highScores.four} six={highScores.six} />
-            </div>
-          </div>
-        )}
-        {getSelectedSize === 0 && isGameModeSelected && (
-          <SizeSelector setSelectedSize={setSelectedSize} />
-        )}
-        {shouldShowBoard && (
-          <SquareMapContext.Provider value={squaresMap}>
-            <div className="board-frame">
-              <ResetButton />
-              <Board
-                setGameCompleted={setGameCompleted}
-                isGameCompleted={isGameCompleted}
-                size={getSelectedSize}
-                chosenImages={getImages}
-                attempts={{ getAttemptCount, setAttemptCount }}
-                time={{ getTime, setTime }}
+  const renderScreen = () => {
+    switch (state.phase) {
+      case "selectMode":
+        if (highScores.isLoading) return <Spinner />;
+        return (
+          <div className={styles.screen}>
+            <GameModeSelector onSelect={game.selectMode} />
+            {highScores.data ? (
+              <HighScores scores={highScores.data} />
+            ) : (
+              <ErrorMessage
+                message={`Couldn't load high scores: ${highScores.error}`}
+                onRetry={reloadHighScores}
               />
-            </div>
-          </SquareMapContext.Provider>
-        )}
-        {isGameCompleted && (
-          <div className="post-game">
-            <ResetButton />
-            <Result
-              time={getTime}
-              attempts={getAttemptCount}
-              score={calculateScore(getTime, getAttemptCount)}
-              boardSize={getSelectedSize || 0}
+            )}
+          </div>
+        );
+
+      case "selectSize":
+        return (
+          <div className={styles.screen}>
+            <SizeSelector onSelect={game.selectSize} />
+          </div>
+        );
+
+      case "loading":
+        return state.loadError ? (
+          <div className={styles.screen}>
+            <ResetButton onClick={startOver} />
+            <ErrorMessage
+              message={`Couldn't load the cards: ${state.loadError}`}
+              onRetry={game.retryLoad}
             />
           </div>
-        )}
-      </div>
-    </div>
-  );
+        ) : (
+          <Spinner />
+        );
+
+      case "playing":
+      case "finishing":
+        if (state.mode === null || state.size === null) return null;
+        return (
+          <div className={styles.screen}>
+            <ResetButton onClick={startOver} />
+            <Board
+              cards={state.cards}
+              size={state.size}
+              mode={state.mode}
+              celebrated={state.celebrated}
+              onFlip={game.flip}
+            />
+            {state.mode === GAME_MODES.standard && (
+              <Stats attempts={state.attempts} seconds={state.seconds} />
+            )}
+          </div>
+        );
+
+      case "completed":
+        if (state.size === null) return null;
+        return (
+          <div className={styles.postGame}>
+            <ResetButton onClick={startOver} />
+            <Result
+              seconds={state.seconds}
+              attempts={state.attempts}
+              boardSize={state.size}
+              onSaved={startOver}
+            />
+          </div>
+        );
+    }
+  };
+
+  return <div className={styles.app}>{renderScreen()}</div>;
 }
 
 export default App;

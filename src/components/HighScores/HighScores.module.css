@@ -1,0 +1,18 @@
+.highScores {
+  color: var(--eden-pink);
+}
+
+.lists {
+  display: flex;
+  align-items: start;
+  justify-content: space-evenly;
+}
+
+.list {
+  margin: 0 2vw;
+  min-width: 10vw;
+}
+
+.row {
+  text-align: left;
+}
