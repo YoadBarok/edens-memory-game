@@ -16,23 +16,18 @@ cp .env.example .env   # set VITE_BACKEND_URL to the scores/images backend
 
 ## Scripts
 
-| Command           | What it does                          |
-| ----------------- | ------------------------------------- |
-| `npm run dev`     | Dev server at http://localhost:3000   |
-| `npm test`        | Unit and integration tests (Vitest)   |
-| `npm run lint`    | ESLint                                |
-| `npm run format`  | Prettier                              |
-| `npm run build`   | Type-check and build into `dist/`     |
-| `npm run preview` | Serve the production build locally    |
-| `npm run deploy`  | Build and publish `dist/` to gh-pages |
+| Command           | What it does                        |
+| ----------------- | ----------------------------------- |
+| `npm run dev`     | Dev server at http://localhost:3000 |
+| `npm test`        | Unit and integration tests (Vitest) |
+| `npm run lint`    | ESLint                              |
+| `npm run format`  | Prettier                            |
+| `npm run build`   | Type-check and build into `dist/`   |
+| `npm run preview` | Serve the production build locally  |
 
-## Docker
+## Deployment
 
-```sh
-docker compose up --build   # http://localhost:3000
-```
-
-Compose passes `VITE_BACKEND_URL` from `.env` to the image as a build arg, and nginx serves the static build.
+Vercel deploys `main` to production and builds a preview for every pull request. Set `VITE_BACKEND_URL` in the Vercel project settings. GitHub Actions runs lint, the formatting check, tests and the build on every PR.
 
 ## Code layout
 
