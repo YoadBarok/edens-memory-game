@@ -4,6 +4,11 @@ A simple memory game made with love for my daughter Eden.
 
 - **Standard mode**: find all the pairs. Your time and attempts become a score, and the top 10 per board size go on the leaderboard.
 - **Eden's mode**: flip any card freely, with no score and no clock.
+- **Two players**: take turns; a found pair earns another turn, and the most pairs wins.
+
+## Install as an app
+
+The game is an installable web app (PWA). On Chrome, Edge or Android, use the **📲 Install the app** button on the start screen. On iPhone or iPad, open it in Safari and choose **Share → Add to Home Screen**. Once installed, it opens offline too: Eden's mode and two-player work without a connection, while the leaderboard needs one.
 
 ## Setup
 

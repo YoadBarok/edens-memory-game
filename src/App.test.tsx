@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -10,6 +11,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { finishGame, startGame } from "./api/games";
+import { fetchImages } from "./api/images";
 import { createScore } from "./api/scores";
 
 const PAIRS = ["a", "b", "c", "d", "e", "f", "g", "h"];
@@ -215,6 +217,42 @@ describe("App", () => {
       cards().every((c) => c.getAttribute("aria-label") === "Hidden card"),
     ).toBe(true);
     expect(within(player("Player 1")).getByText("0 pairs")).toBeTruthy();
+  });
+
+  it("still deals cards when the image server can't be reached", async () => {
+    vi.mocked(fetchImages).mockRejectedValueOnce(new Error("Network Error"));
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /Eden's mode/ }));
+    fireEvent.click(screen.getByRole("button", { name: /4x4/ }));
+    await screen.findByRole("group", { name: "Game board" });
+    expect(cards()).toHaveLength(16);
+  });
+
+  it("offers an install button when the browser allows installing", async () => {
+    render(<App />);
+    await screen.findByRole("button", { name: /Standard/ });
+    expect(
+      screen.queryByRole("button", { name: /Install the app/ }),
+    ).toBeNull();
+
+    const prompt = vi.fn(async () => {});
+    const installEvent = Object.assign(new Event("beforeinstallprompt"), {
+      prompt,
+      userChoice: Promise.resolve({ outcome: "accepted" }),
+    });
+    act(() => {
+      window.dispatchEvent(installEvent);
+    });
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Install the app/ }),
+    );
+    expect(prompt).toHaveBeenCalled();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: /Install the app/ }),
+      ).toBeNull(),
+    );
   });
 
   it("lets Eden's mode toggle cards without counters or a server game", async () => {

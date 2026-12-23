@@ -3,6 +3,7 @@ import { startGame } from "../api/games";
 import { fetchImages } from "../api/images";
 import type { BoardSize } from "../constants/boardSizes";
 import { GAME_MODES, type GameMode } from "../constants/gameModes";
+import { FALLBACK_IMAGES } from "../constants/fallbackImages";
 import { FINISH_STEP_MS, MISMATCH_DELAY_MS } from "../constants/timing";
 import { getErrorMessage } from "../utils/errors";
 import { createDeck } from "./deck";
@@ -21,6 +22,8 @@ export const useMemoryGame = () => {
     if (phase !== "loading" || size === null || loadError) return;
     let cancelled = false;
     fetchImages()
+      // Offline or server down: play with the built-in set instead.
+      .catch(() => FALLBACK_IMAGES)
       .then((images) => {
         if (!cancelled) {
           dispatch({ type: "DECK_LOADED", deck: createDeck(size, images) });
