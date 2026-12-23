@@ -119,3 +119,11 @@ describe("gameReducer: Eden mode", () => {
     expect(s.phase).toBe("playing");
   });
 });
+
+describe("gameReducer: server game id", () => {
+  it("stores the id and clears it on reset", () => {
+    const s = run(playing(), flip(0), { type: "GAME_STARTED", gameId: "g1" });
+    expect(s.gameId).toBe("g1");
+    expect(run(s, { type: "RESET" }).gameId).toBeNull();
+  });
+});

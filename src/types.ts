@@ -6,7 +6,8 @@ export type Score = {
   rank?: number;
 };
 
-export type NewScore = Pick<Score, "name" | "value" | "boardSize">;
+/** The server looks up the score of the finished game itself. */
+export type NewScore = { gameId: string; name: string };
 
 export type HighScores = {
   four: Score[];

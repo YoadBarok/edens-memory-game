@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer } from "react";
+import { startGame } from "../api/games";
 import { fetchImages } from "../api/images";
 import type { BoardSize } from "../constants/boardSizes";
 import { GAME_MODES, type GameMode } from "../constants/gameModes";
@@ -12,6 +13,8 @@ export const useMemoryGame = () => {
   const [state, dispatch] = useReducer(gameReducer, initialState);
   const { phase, size, loadError, locked, celebrated } = state;
   const cardCount = state.cards.length;
+  const isStandardGameStarted =
+    state.started && state.mode === GAME_MODES.standard;
 
   // Fetch images and build the deck when a size is picked (or on retry).
   useEffect(() => {
@@ -33,6 +36,21 @@ export const useMemoryGame = () => {
     };
   }, [phase, size, loadError]);
 
+  // Register the game with the server on the first flip, so it can time it.
+  // If this fails the game still works; it just can't be saved.
+  useEffect(() => {
+    if (!isStandardGameStarted || size === null) return;
+    let cancelled = false;
+    startGame(size)
+      .then((gameId) => {
+        if (!cancelled) dispatch({ type: "GAME_STARTED", gameId });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isStandardGameStarted, size]);
+
   // Flip a mismatched pair back after a short look.
   useEffect(() => {
     if (!locked) return;
@@ -44,8 +62,7 @@ export const useMemoryGame = () => {
   }, [locked]);
 
   // One interval for the clock, from the first flip until the last match.
-  const isClockRunning =
-    phase === "playing" && state.started && state.mode === GAME_MODES.standard;
+  const isClockRunning = phase === "playing" && isStandardGameStarted;
   useEffect(() => {
     if (!isClockRunning) return;
     const interval = setInterval(() => dispatch({ type: "TICK" }), 1000);

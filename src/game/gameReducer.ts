@@ -33,6 +33,8 @@ export type GameState = {
   /** How many cards already show the finish emoji. */
   celebrated: number;
   loadError: string | null;
+  /** Server-side game id, used to score and save this game. */
+  gameId: string | null;
 };
 
 export type GameAction =
@@ -46,6 +48,7 @@ export type GameAction =
   | { type: "TICK" }
   | { type: "CELEBRATE_NEXT" }
   | { type: "FINISH" }
+  | { type: "GAME_STARTED"; gameId: string }
   | { type: "RESET" };
 
 export const initialState: GameState = {
@@ -60,6 +63,7 @@ export const initialState: GameState = {
   started: false,
   celebrated: 0,
   loadError: null,
+  gameId: null,
 };
 
 const setStatus = (cards: Card[], ids: number[], status: CardStatus) =>
@@ -156,6 +160,9 @@ export const gameReducer = (
     case "FINISH":
       if (state.phase !== "finishing") return state;
       return { ...state, phase: "completed" };
+
+    case "GAME_STARTED":
+      return { ...state, gameId: action.gameId };
 
     case "RESET":
       return initialState;

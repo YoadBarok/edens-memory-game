@@ -86,6 +86,7 @@ function App() {
             seconds={state.seconds}
             attempts={state.attempts}
             boardSize={state.size}
+            gameId={state.gameId}
             onSaved={startOver}
           />
         );
