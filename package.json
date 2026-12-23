@@ -11,9 +11,7 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",
@@ -30,7 +28,6 @@
     "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "gh-pages": "^6.1.1",
     "globals": "^17.15.1",
     "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
