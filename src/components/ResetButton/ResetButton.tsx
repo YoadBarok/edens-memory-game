@@ -10,7 +10,8 @@ export const ResetButton = ({ onClick }: Props) => (
     className={styles.button}
     onClick={onClick}
     aria-label="Start over"
+    title="Start over"
   >
-    🔄
+    🏠
   </button>
 );

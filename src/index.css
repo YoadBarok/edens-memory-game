@@ -1,34 +1,71 @@
 :root {
-  --eden-pink: rgb(240, 172, 238);
-  --eden-pink-faded: rgb(240, 172, 238, 0.7);
-  --eden-pink-light: rgb(240, 198, 226);
-  --background: #282c34;
-}
+  --purple: #5b2a86;
+  --purple-soft: #8a5bb8;
+  --pink: #ff6fb5;
+  --pink-soft: #ffc2e2;
+  --lavender: #b28dff;
+  --mint: #6fdcaa;
+  --mint-soft: #dcfbec;
+  --gold: #ffc94d;
+  --surface: rgba(255, 255, 255, 0.72);
+  --shadow: 0 10px 30px rgba(91, 42, 134, 0.15);
+  --radius: 24px;
 
-body {
-  margin: 0;
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
-    "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  font-family: "Fredoka Variable", system-ui, sans-serif;
+  font-size: 17px;
+  color: var(--purple);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-h2 {
-  color: var(--eden-pink);
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  /* Two layers of tiny white dots ("stars") over a pastel gradient. */
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.8) 0 2px, transparent 3px) 0
+      0 / 90px 90px,
+    radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.55) 0 1.5px,
+        transparent 2.5px
+      )
+      45px 30px / 130px 130px,
+    linear-gradient(160deg, #ffdcef 0%, #eee2ff 50%, #ffeedd 100%);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
 }
 
 button,
 input {
-  margin: 0.5vh;
-  background-color: rgb(146, 97, 122);
-  border-radius: 10px;
-  color: var(--eden-pink);
+  font: inherit;
+  color: inherit;
 }
 
 button {
-  font-size: 2vh;
-  max-width: 25vw;
   border: none;
+  background: none;
+  padding: 0;
   cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lavender);
+  outline-offset: 3px;
 }

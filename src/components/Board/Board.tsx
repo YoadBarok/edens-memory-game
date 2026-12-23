@@ -1,4 +1,5 @@
-import { BOARD_SIZES, type BoardSize } from "../../constants/boardSizes";
+import type { CSSProperties } from "react";
+import type { BoardSize } from "../../constants/boardSizes";
 import { GAME_MODES, type GameMode } from "../../constants/gameModes";
 import { FINISH_EMOJI } from "../../constants/timing";
 import type { Card as CardModel } from "../../game/gameReducer";
@@ -9,26 +10,39 @@ type Props = {
   cards: CardModel[];
   size: BoardSize;
   mode: GameMode;
+  mismatchedIds: number[];
   celebrated: number;
   onFlip: (id: number) => void;
 };
 
-export const Board = ({ cards, size, mode, celebrated, onFlip }: Props) => (
+export const Board = ({
+  cards,
+  size,
+  mode,
+  mismatchedIds,
+  celebrated,
+  onFlip,
+}: Props) => (
   <div
     role="group"
     aria-label="Game board"
     className={styles.board}
-    style={{ gridTemplateColumns: `repeat(${size}, auto)` }}
+    style={{ "--cols": size } as CSSProperties}
   >
     {cards.map((card, index) => (
-      <Card
+      <div
         key={card.id}
-        card={card}
-        large={size === BOARD_SIZES.small}
-        disabled={mode === GAME_MODES.standard && card.status !== "hidden"}
-        overlay={index < celebrated ? FINISH_EMOJI : undefined}
-        onFlip={onFlip}
-      />
+        className={styles.cell}
+        style={{ "--i": index } as CSSProperties}
+      >
+        <Card
+          card={card}
+          disabled={mode === GAME_MODES.standard && card.status !== "hidden"}
+          mismatched={mismatchedIds.includes(card.id)}
+          overlay={index < celebrated ? FINISH_EMOJI : undefined}
+          onFlip={onFlip}
+        />
+      </div>
     ))}
   </div>
 );

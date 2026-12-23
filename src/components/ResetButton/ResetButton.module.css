@@ -1,11 +1,15 @@
 .button {
-  margin-bottom: 4vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 7vh;
-  width: 15vw;
-  font-size: 7vh;
-  background-color: inherit;
-  border: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.4rem;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: transform 0.15s;
+}
+
+.button:hover {
+  transform: scale(1.1) rotate(-8deg);
 }

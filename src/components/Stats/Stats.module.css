@@ -1,4 +1,12 @@
 .stats {
-  color: var(--eden-pink);
-  min-height: 17vh;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.badge {
+  composes: badge from "../../styles/shared.module.css";
+  min-width: 7.5em;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
 }

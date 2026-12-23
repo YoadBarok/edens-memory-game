@@ -18,3 +18,20 @@ export const ordinal = (n: number) => {
       return `${n}th`;
   }
 };
+
+/**
+ * 1–3 stars based on how close the attempts came to perfect play
+ * (one attempt per pair).
+ */
+export const starRating = (pairs: number, attempts: number) => {
+  const accuracy = pairs / Math.max(pairs, attempts);
+  if (accuracy >= 0.6) return 3;
+  if (accuracy >= 0.4) return 2;
+  return 1;
+};
+
+/** 75 -> "1:15" */
+export const formatTime = (seconds: number) => {
+  const minutes = Math.floor(seconds / 60);
+  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+};

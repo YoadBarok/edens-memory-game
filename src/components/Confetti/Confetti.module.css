@@ -1,0 +1,28 @@
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.piece {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  animation: fall linear forwards;
+}
+
+.round {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(var(--spin));
+  }
+}

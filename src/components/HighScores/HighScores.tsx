@@ -7,30 +7,39 @@ const LISTS = [
   { key: "six", size: BOARD_SIZES.big },
 ] as const satisfies readonly { key: keyof HighScoresData; size: number }[];
 
+const MEDALS: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
+
 type Props = {
   scores: HighScoresData;
 };
 
-const ScoreList = ({ scores }: { scores: Score[] }) => (
-  <div>
-    {scores.map((score) => (
-      <p className={styles.row} key={score.id}>
-        {score.rank}.&nbsp;{score.name} - {score.value}
-      </p>
-    ))}
-  </div>
-);
+const ScoreList = ({ scores }: { scores: Score[] }) =>
+  scores.length === 0 ? (
+    <p className={styles.empty}>No scores yet. Be the first!</p>
+  ) : (
+    <ol className={styles.rows}>
+      {scores.map((score) => (
+        <li className={styles.row} key={score.id}>
+          <span className={styles.rank}>
+            {(score.rank && MEDALS[score.rank]) ?? `${score.rank}.`}
+          </span>
+          <span className={styles.name}>{score.name}</span>
+          <span className={styles.value}>{score.value}</span>
+        </li>
+      ))}
+    </ol>
+  );
 
 export const HighScores = ({ scores }: Props) => (
-  <div className={styles.highScores}>
-    <h3>top 10 scores:</h3>
+  <section className={styles.highScores}>
+    <h2 className={styles.title}>🏆 Top 10</h2>
     <div className={styles.lists}>
       {LISTS.map(({ key, size }) => (
         <div key={key} className={styles.list}>
-          <h4>{boardLabel(size)}</h4>
+          <h3 className={styles.listTitle}>{boardLabel(size)}</h3>
           <ScoreList scores={scores[key]} />
         </div>
       ))}
     </div>
-  </div>
+  </section>
 );

@@ -1,34 +1,6 @@
 .selector {
   display: flex;
   flex-direction: column;
-  justify-content: start;
   align-items: center;
-}
-
-.buttons {
-  display: flex;
-  justify-content: center;
-  width: 15vw;
-}
-
-.button {
-  margin: 1vw;
-  color: black;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: var(--eden-pink);
-  width: 17vw;
-  padding: 18px;
-  aspect-ratio: 1.5/1;
-  border-radius: 10px;
-  font-size: 5.5vw;
-  transition:
-    color 0.5s,
-    background-color 0.5s;
-}
-
-.button:hover {
-  background-color: var(--eden-pink-faded);
-  color: var(--eden-pink-light);
+  gap: 1.25rem;
 }

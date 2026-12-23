@@ -1,4 +1,42 @@
 .board {
+  --gap: clamp(6px, 1.6vmin, 12px);
+  --pad: clamp(8px, 2vmin, 16px);
+  /* Largest square that fits both the screen width and the height left
+     under the header and stats, capped for big screens. */
+  --card-size: max(
+    40px,
+    min(
+      calc(
+        (100vw - 2rem - 2 * var(--pad) - (var(--cols) - 1) * var(--gap)) /
+          var(--cols)
+      ),
+      calc(
+        (100dvh - 12rem - 2 * var(--pad) - (var(--cols) - 1) * var(--gap)) /
+          var(--cols)
+      ),
+      120px
+    )
+  );
+
   display: grid;
-  justify-content: center;
+  grid-template-columns: repeat(var(--cols), var(--card-size));
+  gap: var(--gap);
+  padding: var(--pad);
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(4px);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Cards are "dealt" one after another when the board appears. */
+.cell {
+  animation: deal 0.35s cubic-bezier(0.3, 1.4, 0.6, 1) both;
+  animation-delay: calc(var(--i) * 18ms);
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.6);
+  }
 }
