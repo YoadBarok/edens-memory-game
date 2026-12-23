@@ -1,0 +1,16 @@
+.spinner {
+  margin-top: 35vh;
+}
+
+/* The library sizes its SVG with attributes; size it responsively instead. */
+.spinner svg {
+  width: 165px;
+  height: 165px;
+}
+
+@media (max-width: 400px) {
+  .spinner svg {
+    width: 100px;
+    height: 100px;
+  }
+}
