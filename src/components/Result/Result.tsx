@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { createScore, getRank } from "../../api/scores";
+import { finishGame } from "../../api/games";
+import { createScore } from "../../api/scores";
 import { boardLabel, type BoardSize } from "../../constants/boardSizes";
 import { HIGH_SCORE_LIMIT } from "../../constants/score";
 import {
@@ -26,18 +27,32 @@ type Props = {
   seconds: number;
   attempts: number;
   boardSize: BoardSize;
+  /** Server game id; null if the server couldn't be reached at the start. */
+  gameId: string | null;
   /** Called a moment after the score is saved. */
   onSaved: () => void;
 };
 
-export const Result = ({ seconds, attempts, boardSize, onSaved }: Props) => {
-  const score = calculateScore(seconds, attempts);
+export const Result = ({
+  seconds: localSeconds,
+  attempts,
+  boardSize,
+  gameId,
+  onSaved,
+}: Props) => {
   const stars = starRating((boardSize * boardSize) / 2, attempts);
-  const fetchRank = useCallback(
-    () => getRank(boardSize, score),
-    [boardSize, score],
+  // The server measures the time and computes the official score and rank.
+  const submitResult = useCallback(
+    () =>
+      gameId
+        ? finishGame(gameId, attempts)
+        : Promise.reject(new Error("the game wasn't registered")),
+    [gameId, attempts],
   );
-  const { data: rank, error: rankError } = useAsync(fetchRank);
+  const { data: official, error: rankError } = useAsync(submitResult);
+  const seconds = official?.seconds ?? localSeconds;
+  const score = official?.score ?? calculateScore(localSeconds, attempts);
+  const rank = official?.rank;
   const isHighScore = rank !== undefined && rank <= HIGH_SCORE_LIMIT;
   const [saveStatus, setSaveStatus] = useState<SaveStatus>({ state: "idle" });
 
@@ -48,9 +63,11 @@ export const Result = ({ seconds, attempts, boardSize, onSaved }: Props) => {
   }, [saveStatus.state, onSaved]);
 
   const saveScore = async (name: string) => {
+    // The form only shows once the server has ranked this game.
+    if (!gameId) return;
     setSaveStatus({ state: "saving" });
     try {
-      await createScore({ name, value: score, boardSize });
+      await createScore({ gameId, name });
       setSaveStatus({ state: "saved" });
     } catch (error) {
       setSaveStatus({ state: "error", message: getErrorMessage(error) });
@@ -84,7 +101,7 @@ export const Result = ({ seconds, attempts, boardSize, onSaved }: Props) => {
         {rank !== undefined
           ? `You ranked ${ordinal(rank)} in ${label}!`
           : rankError
-            ? "Couldn't check your rank."
+            ? `Couldn't check your rank: ${rankError}`
             : "Checking your rank…"}
       </p>
 
