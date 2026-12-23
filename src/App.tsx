@@ -15,6 +15,7 @@ import { TwoPlayerResult } from "./components/TwoPlayerResult/TwoPlayerResult";
 import { GAME_MODES } from "./constants/gameModes";
 import { useMemoryGame } from "./game/useMemoryGame";
 import { useAsync } from "./hooks/useAsync";
+import { useInstallPrompt } from "./hooks/useInstallPrompt";
 import shared from "./styles/shared.module.css";
 import styles from "./App.module.css";
 
@@ -22,6 +23,7 @@ function App() {
   const game = useMemoryGame();
   const { state, reset: resetGame } = game;
   const highScores = useAsync(getTopTenScores);
+  const { canInstall, install } = useInstallPrompt();
   const { reload: reloadHighScores } = highScores;
 
   const startOver = useCallback(() => {
@@ -43,6 +45,11 @@ function App() {
                 message={`Couldn't load high scores: ${highScores.error}`}
                 onRetry={reloadHighScores}
               />
+            )}
+            {canInstall && (
+              <button type="button" className={shared.pill} onClick={install}>
+                📲 Install the app
+              </button>
             )}
           </>
         );
