@@ -16,6 +16,12 @@ const OPTIONS: { mode: GameMode; icon: string; label: string; hint: string }[] =
       label: "Eden's mode",
       hint: "Flip any card you like",
     },
+    {
+      mode: GAME_MODES.twoPlayer,
+      icon: "👯",
+      label: "Two players",
+      hint: "Take turns, most pairs wins",
+    },
   ];
 
 type Props = {

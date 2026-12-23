@@ -1,12 +1,17 @@
 import type { BoardSize } from "../constants/boardSizes";
 import { GAME_MODES, type GameMode } from "../constants/gameModes";
 
+/** Two-player mode: 0 = Player 1, 1 = Player 2. */
+export type PlayerIndex = 0 | 1;
+
 export type CardStatus = "hidden" | "revealed" | "matched";
 
 export type Card = {
   id: number;
   image: string;
   status: CardStatus;
+  /** Two-player mode: who found this pair. */
+  owner?: PlayerIndex;
 };
 
 export type Phase =
@@ -35,6 +40,9 @@ export type GameState = {
   loadError: string | null;
   /** Server-side game id, used to score and save this game. */
   gameId: string | null;
+  /** Two-player mode: whose turn it is and how many pairs each has. */
+  currentPlayer: PlayerIndex;
+  pairsFound: [number, number];
 };
 
 export type GameAction =
@@ -64,6 +72,8 @@ export const initialState: GameState = {
   celebrated: 0,
   loadError: null,
   gameId: null,
+  currentPlayer: 0,
+  pairsFound: [0, 0],
 };
 
 const setStatus = (cards: Card[], ids: number[], status: CardStatus) =>
@@ -92,13 +102,21 @@ const flip = (state: GameState, id: number): GameState => {
     return { ...state, cards, selected, attempts, locked: true };
   }
 
-  const matchedCards = setStatus(cards, selected, "matched");
+  const isTwoPlayer = state.mode === GAME_MODES.twoPlayer;
+  const owner = isTwoPlayer ? state.currentPlayer : undefined;
+  const matchedCards = setStatus(cards, selected, "matched").map((c) =>
+    selected.includes(c.id) ? { ...c, owner } : c,
+  );
   const isComplete = matchedCards.every((c) => c.status === "matched");
+  // A found pair earns another turn, so currentPlayer stays the same.
+  const pairsFound: [number, number] = [...state.pairsFound];
+  if (isTwoPlayer) pairsFound[state.currentPlayer] += 1;
   return {
     ...state,
     cards: matchedCards,
     selected: [],
     attempts,
+    pairsFound,
     phase: isComplete ? "finishing" : state.phase,
   };
 };
@@ -147,6 +165,11 @@ export const gameReducer = (
         cards: setStatus(state.cards, state.selected, "hidden"),
         selected: [],
         locked: false,
+        // A miss passes the turn to the other player.
+        currentPlayer:
+          state.mode === GAME_MODES.twoPlayer
+            ? ((1 - state.currentPlayer) as PlayerIndex)
+            : state.currentPlayer,
       };
 
     case "TICK":

@@ -84,6 +84,11 @@ export const useMemoryGame = () => {
       retryLoad: () => dispatch({ type: "RETRY_LOAD" }),
       flip: (id: number) => dispatch({ type: "FLIP", id }),
       reset: () => dispatch({ type: "RESET" }),
+      /** A fresh deck with the same mode and board size. */
+      playAgain: (mode: GameMode, size: BoardSize) => {
+        dispatch({ type: "SELECT_MODE", mode });
+        dispatch({ type: "SELECT_SIZE", size });
+      },
     }),
     [],
   );

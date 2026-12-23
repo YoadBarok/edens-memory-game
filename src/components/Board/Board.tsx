@@ -37,7 +37,7 @@ export const Board = ({
       >
         <Card
           card={card}
-          disabled={mode === GAME_MODES.standard && card.status !== "hidden"}
+          disabled={mode !== GAME_MODES.edenMode && card.status !== "hidden"}
           mismatched={mismatchedIds.includes(card.id)}
           overlay={index < celebrated ? FINISH_EMOJI : undefined}
           onFlip={onFlip}
