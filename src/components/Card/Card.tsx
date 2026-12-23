@@ -24,6 +24,7 @@ export const Card = ({
     isFaceUp && styles.faceUp,
     card.status === "matched" && styles.matched,
     mismatched && styles.mismatched,
+    card.owner !== undefined && styles[`owner${card.owner}`],
   ]
     .filter(Boolean)
     .join(" ");

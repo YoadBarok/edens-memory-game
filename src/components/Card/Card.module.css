@@ -112,3 +112,14 @@
     transform: rotate(6deg);
   }
 }
+
+/* Two-player mode: found pairs take the finder's color. */
+.matched.owner0 .front {
+  background: #ffe0f1;
+  border-color: var(--pink);
+}
+
+.matched.owner1 .front {
+  background: #ece3ff;
+  border-color: var(--lavender);
+}

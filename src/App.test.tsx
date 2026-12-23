@@ -174,6 +174,49 @@ describe("App", () => {
     expect(screen.queryByPlaceholderText("Your name")).toBeNull();
   });
 
+  it("plays a two-player game with turns and a winner", async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /Two players/ }));
+    fireEvent.click(screen.getByRole("button", { name: /4x4/ }));
+    await screen.findByRole("group", { name: "Game board" });
+
+    const player = (name: string) =>
+      screen.getByText(name).parentElement as HTMLElement;
+    expect(player("Player 1").getAttribute("aria-current")).toBe("true");
+
+    // Player 1 finds a pair and keeps the turn.
+    fireEvent.click(cards()[0]);
+    fireEvent.click(cards()[8]);
+    expect(within(player("Player 1")).getByText("1 pair")).toBeTruthy();
+    expect(player("Player 1").getAttribute("aria-current")).toBe("true");
+
+    // Player 1 misses: the turn passes to Player 2.
+    fireEvent.click(cards()[1]);
+    fireEvent.click(cards()[2]);
+    await waitFor(() =>
+      expect(player("Player 2").getAttribute("aria-current")).toBe("true"),
+    );
+
+    // Player 2 finds the remaining 7 pairs.
+    for (let i = 1; i < PAIRS.length; i++) {
+      fireEvent.click(cards()[i]);
+      fireEvent.click(cards()[i + 8]);
+    }
+
+    expect(
+      await screen.findByText("Player 2 wins!", undefined, { timeout: 5000 }),
+    ).toBeTruthy();
+    expect(startGame).not.toHaveBeenCalled();
+
+    // "Play again" deals a fresh two-player board.
+    fireEvent.click(screen.getByRole("button", { name: "Play again" }));
+    await screen.findByRole("group", { name: "Game board" });
+    expect(
+      cards().every((c) => c.getAttribute("aria-label") === "Hidden card"),
+    ).toBe(true);
+    expect(within(player("Player 1")).getByText("0 pairs")).toBeTruthy();
+  });
+
   it("lets Eden's mode toggle cards without counters or a server game", async () => {
     render(<App />);
 

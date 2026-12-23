@@ -1,0 +1,47 @@
+.turnBar {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.player {
+  composes: badge from "../../styles/shared.module.css";
+  border: 3px solid transparent;
+  opacity: 0.55;
+  transition:
+    opacity 0.25s,
+    transform 0.25s,
+    border-color 0.25s;
+}
+
+.icon {
+  font-size: 1.3rem;
+}
+
+.pairs {
+  font-variant-numeric: tabular-nums;
+  color: var(--purple-soft);
+}
+
+/* The player whose turn it is "lights up". */
+.active {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.player0.active {
+  border-color: var(--pink);
+}
+
+.player1.active {
+  border-color: var(--lavender);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

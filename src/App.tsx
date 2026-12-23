@@ -10,6 +10,8 @@ import { Result } from "./components/Result/Result";
 import { SizeSelector } from "./components/SizeSelector/SizeSelector";
 import { Spinner } from "./components/Spinner/Spinner";
 import { Stats } from "./components/Stats/Stats";
+import { TurnBar } from "./components/TurnBar/TurnBar";
+import { TwoPlayerResult } from "./components/TwoPlayerResult/TwoPlayerResult";
 import { GAME_MODES } from "./constants/gameModes";
 import { useMemoryGame } from "./game/useMemoryGame";
 import { useAsync } from "./hooks/useAsync";
@@ -63,9 +65,16 @@ function App() {
         if (state.mode === null || state.size === null) return null;
         return (
           <>
-            {state.mode === GAME_MODES.standard ? (
+            {state.mode === GAME_MODES.standard && (
               <Stats attempts={state.attempts} seconds={state.seconds} />
-            ) : (
+            )}
+            {state.mode === GAME_MODES.twoPlayer && (
+              <TurnBar
+                currentPlayer={state.currentPlayer}
+                pairsFound={state.pairsFound}
+              />
+            )}
+            {state.mode === GAME_MODES.edenMode && (
               <p className={shared.badge}>✨ Tap any card to peek!</p>
             )}
             <Board
@@ -80,6 +89,15 @@ function App() {
         );
 
       case "completed":
+        if (state.mode === GAME_MODES.twoPlayer && state.size !== null) {
+          const { mode, size } = state;
+          return (
+            <TwoPlayerResult
+              pairsFound={state.pairsFound}
+              onPlayAgain={() => game.playAgain(mode, size)}
+            />
+          );
+        }
         if (state.size === null) return null;
         return (
           <Result

@@ -127,3 +127,54 @@ describe("gameReducer: server game id", () => {
     expect(run(s, { type: "RESET" }).gameId).toBeNull();
   });
 });
+
+describe("gameReducer: two-player mode", () => {
+  const twoPlayer = () => playing(GAME_MODES.twoPlayer);
+
+  it("starts with Player 1 and no pairs", () => {
+    const s = twoPlayer();
+    expect(s.currentPlayer).toBe(0);
+    expect(s.pairsFound).toEqual([0, 0]);
+  });
+
+  it("gives a found pair to the current player, who keeps the turn", () => {
+    const s = run(twoPlayer(), flip(0), flip(2));
+    expect(s.pairsFound).toEqual([1, 0]);
+    expect(s.currentPlayer).toBe(0);
+    expect(s.cards[0].owner).toBe(0);
+    expect(s.cards[2].owner).toBe(0);
+  });
+
+  it("passes the turn after a miss", () => {
+    let s = run(twoPlayer(), flip(0), flip(1));
+    expect(s.currentPlayer).toBe(0); // still Player 1 while the cards show
+    s = run(s, { type: "HIDE_MISMATCH" });
+    expect(s.currentPlayer).toBe(1);
+    s = run(s, flip(1), flip(3));
+    expect(s.pairsFound).toEqual([0, 1]);
+    expect(s.cards[1].owner).toBe(1);
+  });
+
+  it("finishes when every pair is found", () => {
+    const s = run(
+      twoPlayer(),
+      flip(0),
+      flip(1),
+      { type: "HIDE_MISMATCH" },
+      flip(0),
+      flip(2),
+      flip(1),
+      flip(3),
+    );
+    expect(s.phase).toBe("finishing");
+    expect(s.pairsFound).toEqual([0, 2]);
+  });
+
+  it("doesn't track owners or turns in standard mode", () => {
+    const s = run(playing(), flip(0), flip(1), { type: "HIDE_MISMATCH" });
+    expect(s.currentPlayer).toBe(0);
+    const m = run(s, flip(0), flip(2));
+    expect(m.cards[0].owner).toBeUndefined();
+    expect(m.pairsFound).toEqual([0, 0]);
+  });
+});
