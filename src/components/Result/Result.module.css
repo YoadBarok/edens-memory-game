@@ -1,13 +1,78 @@
 .result {
-  color: var(--eden-pink);
+  composes: panel from "../../styles/shared.module.css";
   display: flex;
-  font-size: 1.5em;
   flex-direction: column;
-  justify-content: start;
+  align-items: center;
+  gap: 0.9rem;
+  width: min(100%, 480px);
+  padding: 1.75rem 1.5rem;
+  text-align: center;
 }
 
-.result h4,
-.result h5,
-.result p {
-  margin: 0.4em 0;
+.stars {
+  display: flex;
+  gap: 0.4rem;
+  font-size: clamp(2.5rem, 10vw, 3.5rem);
+}
+
+.star,
+.starEmpty {
+  animation: star-in 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both;
+}
+
+.starEmpty {
+  filter: grayscale(1);
+  opacity: 0.3;
+}
+
+@keyframes star-in {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+}
+
+.heading {
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  font-weight: 700;
+}
+
+.rank {
+  color: var(--purple-soft);
+  font-weight: 600;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  width: 100%;
+  margin: 0;
+}
+
+.tile {
+  padding: 0.6rem 0.4rem;
+  background: white;
+  border-radius: 16px;
+}
+
+.tile dt {
+  font-size: 0.85rem;
+  color: var(--purple-soft);
+}
+
+.tile dd {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.saved {
+  font-weight: 700;
+  color: var(--mint);
+  font-size: 1.2rem;
+}
+
+.saveError {
+  color: #d6336c;
 }

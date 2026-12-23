@@ -1,41 +1,114 @@
 .card {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-sizing: content-box;
-  padding: 0;
-  margin: 5px;
-  max-width: none;
-  color: inherit;
-  border: 1px solid black;
-  border-radius: 5px;
-  aspect-ratio: 1/1;
-  cursor: pointer;
-  transition: background-color 0.5s;
+  position: relative;
+  width: var(--card-size);
+  aspect-ratio: 1;
+  perspective: 700px;
+  border-radius: 16%;
+  transition: transform 0.15s;
 }
 
-.card:disabled {
-  cursor: default;
+.card:not(:disabled, .faceUp):hover {
+  transform: translateY(-3px);
 }
 
-.large {
-  height: 9vh;
-  font-size: 6vh;
+.inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.6, 1);
 }
 
-.small {
-  height: 6vh;
-  font-size: 4vh;
+.faceUp .inner {
+  transform: rotateY(180deg);
 }
 
-.hidden {
-  background-color: rgb(221, 98, 204);
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 16%;
+  backface-visibility: hidden;
+  box-shadow: 0 4px 10px rgba(91, 42, 134, 0.18);
+  user-select: none;
 }
 
-.revealed {
-  background-color: rgb(246, 167, 230);
+.back {
+  font-size: calc(var(--card-size) * 0.32);
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.35) 0 2px, transparent 2.5px)
+      0 0 / 12px 12px,
+    linear-gradient(135deg, var(--pink), var(--lavender));
+  border: 3px solid rgba(255, 255, 255, 0.7);
+  filter: saturate(1.05);
 }
 
+.front {
+  transform: rotateY(180deg);
+  font-size: calc(var(--card-size) * 0.58);
+  background: white;
+  border: 3px solid var(--pink-soft);
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+
+.matched .front {
+  background: var(--mint-soft);
+  border-color: var(--mint);
+}
+
+.mismatched .front {
+  background: #ffe3ea;
+  border-color: #ff9bb0;
+}
+
+/* Pop and sparkle once a pair is found (after the flip finishes). */
 .matched {
-  background-color: rgb(123, 232, 179);
+  animation: pop 0.45s ease 0.3s;
+}
+
+.matched::after {
+  content: "✨";
+  position: absolute;
+  top: -18%;
+  right: -12%;
+  font-size: calc(var(--card-size) * 0.38);
+  pointer-events: none;
+  animation: sparkle 0.9s ease 0.3s both;
+}
+
+/* Gentle "nope" shake before a wrong pair flips back. */
+.mismatched {
+  animation: wiggle 0.3s ease 0.35s;
+}
+
+@keyframes pop {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40%) scale(0.8);
+  }
+}
+
+@keyframes wiggle {
+  25% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
 }

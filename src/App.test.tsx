@@ -43,9 +43,10 @@ describe("App", () => {
   it("plays a standard 4x4 game through to saving a high score", async () => {
     render(<App />);
 
-    expect(await screen.findByText(/Eden - 900/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Standard" }));
-    fireEvent.click(screen.getByRole("button", { name: "4x4" }));
+    expect(await screen.findByText("Eden")).toBeTruthy();
+    expect(screen.getByText("🥇")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Standard/ }));
+    fireEvent.click(screen.getByRole("button", { name: /4x4/ }));
 
     await screen.findByRole("group", { name: "Game board" });
     expect(cards()).toHaveLength(16);
@@ -72,15 +73,18 @@ describe("App", () => {
         timeout: 5000,
       }),
     ).toBeTruthy();
-    expect(screen.getByText("Attempts: 9")).toBeTruthy();
+    expect(
+      screen.getByText("🎯 Attempts").nextElementSibling?.textContent,
+    ).toBe("9");
+    expect(screen.getByRole("img", { name: "3 out of 3 stars" })).toBeTruthy();
     expect(screen.getByText("Well done!")).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText("Enter your name:"), {
+    fireEvent.change(screen.getByPlaceholderText("Your name"), {
       target: { value: "  Eden  " },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(await screen.findByText("Score saved!")).toBeTruthy();
+    expect(await screen.findByText(/Score saved!/)).toBeTruthy();
     expect(createScore).toHaveBeenCalledWith(
       expect.objectContaining({ name: "Eden", boardSize: 4 }),
     );
@@ -89,8 +93,8 @@ describe("App", () => {
   it("lets Eden's mode toggle cards without counters", async () => {
     render(<App />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Eden's mode" }));
-    fireEvent.click(screen.getByRole("button", { name: "6x6" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Eden's mode/ }));
+    fireEvent.click(screen.getByRole("button", { name: /6x6/ }));
     await screen.findByRole("group", { name: "Game board" });
 
     fireEvent.click(cards()[0]);

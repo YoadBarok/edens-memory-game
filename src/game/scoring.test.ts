@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_SCORE } from "../constants/score";
-import { calculateScore, ordinal } from "./scoring";
+import { calculateScore, formatTime, ordinal, starRating } from "./scoring";
 
 describe("calculateScore", () => {
   it("divides the max score by time x attempts", () => {
@@ -27,5 +27,29 @@ describe("ordinal", () => {
     [111, "111th"],
   ])("%i -> %s", (n, expected) => {
     expect(ordinal(n)).toBe(expected);
+  });
+});
+
+describe("starRating", () => {
+  it.each([
+    [8, 8, 3],
+    [8, 13, 3],
+    [8, 14, 2],
+    [8, 20, 2],
+    [8, 21, 1],
+    [18, 0, 3],
+  ])("%i pairs in %i attempts -> %i stars", (pairs, attempts, stars) => {
+    expect(starRating(pairs, attempts)).toBe(stars);
+  });
+});
+
+describe("formatTime", () => {
+  it.each([
+    [0, "0:00"],
+    [9, "0:09"],
+    [75, "1:15"],
+    [600, "10:00"],
+  ])("%i -> %s", (seconds, expected) => {
+    expect(formatTime(seconds)).toBe(expected);
   });
 });

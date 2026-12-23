@@ -2,13 +2,19 @@ import { useCallback, useEffect, useState } from "react";
 import { createScore, getRank } from "../../api/scores";
 import { boardLabel, type BoardSize } from "../../constants/boardSizes";
 import { HIGH_SCORE_LIMIT } from "../../constants/score";
-import { calculateScore, ordinal } from "../../game/scoring";
+import {
+  calculateScore,
+  formatTime,
+  ordinal,
+  starRating,
+} from "../../game/scoring";
 import { useAsync } from "../../hooks/useAsync";
 import { getErrorMessage } from "../../utils/errors";
 import { SaveScoreForm } from "../SaveScoreForm/SaveScoreForm";
 import styles from "./Result.module.css";
 
 const RESET_AFTER_SAVE_MS = 1500;
+const MAX_STARS = 3;
 
 type SaveStatus =
   | { state: "idle" }
@@ -26,6 +32,7 @@ type Props = {
 
 export const Result = ({ seconds, attempts, boardSize, onSaved }: Props) => {
   const score = calculateScore(seconds, attempts);
+  const stars = starRating((boardSize * boardSize) / 2, attempts);
   const fetchRank = useCallback(
     () => getRank(boardSize, score),
     [boardSize, score],
@@ -53,23 +60,52 @@ export const Result = ({ seconds, attempts, boardSize, onSaved }: Props) => {
   const label = boardLabel(boardSize);
 
   return (
-    <div className={styles.result}>
-      {isHighScore && <h4>Well done!</h4>}
-      <h5>
+    <section className={styles.result}>
+      <div
+        className={styles.stars}
+        role="img"
+        aria-label={`${stars} out of ${MAX_STARS} stars`}
+      >
+        {Array.from({ length: MAX_STARS }, (_, i) => (
+          <span
+            key={i}
+            className={i < stars ? styles.star : styles.starEmpty}
+            style={{ animationDelay: `${0.2 + i * 0.25}s` }}
+          >
+            ⭐
+          </span>
+        ))}
+      </div>
+
+      <h2 className={styles.heading}>
+        {isHighScore ? "Well done!" : "You did it!"}
+      </h2>
+      <p className={styles.rank}>
         {rank !== undefined
           ? `You ranked ${ordinal(rank)} in ${label}!`
           : rankError
             ? "Couldn't check your rank."
             : "Checking your rank…"}
-      </h5>
-      <p>Time: {seconds} seconds</p>
-      <p>Attempts: {attempts}</p>
-      <p>Total Score: {score}</p>
-      <p>Board Size: {label}</p>
+      </p>
+
+      <dl className={styles.tiles}>
+        <div className={styles.tile}>
+          <dt>⏱️ Time</dt>
+          <dd>{formatTime(seconds)}</dd>
+        </div>
+        <div className={styles.tile}>
+          <dt>🎯 Attempts</dt>
+          <dd>{attempts}</dd>
+        </div>
+        <div className={styles.tile}>
+          <dt>🏆 Score</dt>
+          <dd>{score}</dd>
+        </div>
+      </dl>
 
       {isHighScore &&
         (saveStatus.state === "saved" ? (
-          <p>Score saved!</p>
+          <p className={styles.saved}>Score saved! 🎉</p>
         ) : (
           <>
             <SaveScoreForm
@@ -77,10 +113,12 @@ export const Result = ({ seconds, attempts, boardSize, onSaved }: Props) => {
               isSaving={saveStatus.state === "saving"}
             />
             {saveStatus.state === "error" && (
-              <p>Couldn't save your score: {saveStatus.message}</p>
+              <p className={styles.saveError}>
+                Couldn't save your score: {saveStatus.message}
+              </p>
             )}
           </>
         ))}
-    </div>
+    </section>
   );
 };

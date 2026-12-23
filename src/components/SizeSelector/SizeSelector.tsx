@@ -3,28 +3,38 @@ import {
   boardLabel,
   type BoardSize,
 } from "../../constants/boardSizes";
+import shared from "../../styles/shared.module.css";
 import styles from "./SizeSelector.module.css";
 
-const OPTIONS: BoardSize[] = [BOARD_SIZES.big, BOARD_SIZES.small];
+const OPTIONS: { size: BoardSize; icon: string; level: string }[] = [
+  { size: BOARD_SIZES.small, icon: "🌸", level: "Easy" },
+  { size: BOARD_SIZES.big, icon: "👑", level: "Tricky" },
+];
 
 type Props = {
   onSelect: (size: BoardSize) => void;
 };
 
 export const SizeSelector = ({ onSelect }: Props) => (
-  <div className={styles.selector}>
-    <h2>Select size:</h2>
-    <div className={styles.buttons}>
-      {OPTIONS.map((size) => (
+  <section className={styles.selector}>
+    <h2 className={shared.screenTitle}>Pick a board</h2>
+    <div className={shared.choices}>
+      {OPTIONS.map(({ size, icon, level }) => (
         <button
           key={size}
           type="button"
-          className={styles.button}
+          className={shared.choice}
           onClick={() => onSelect(size)}
         >
-          {boardLabel(size)}
+          <span className={shared.choiceIcon} aria-hidden="true">
+            {icon}
+          </span>
+          <span className={shared.choiceTitle}>{boardLabel(size)}</span>
+          <span className={shared.choiceHint}>
+            {level} · {size * size} cards
+          </span>
         </button>
       ))}
     </div>
-  </div>
+  </section>
 );

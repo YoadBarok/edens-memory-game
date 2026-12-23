@@ -1,18 +1,64 @@
 .highScores {
-  color: var(--eden-pink);
+  composes: panel from "../../styles/shared.module.css";
+  width: min(100%, 620px);
+}
+
+.title {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 0.75rem;
 }
 
 .lists {
-  display: flex;
-  align-items: start;
-  justify-content: space-evenly;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem 1.5rem;
 }
 
-.list {
-  margin: 0 2vw;
-  min-width: 10vw;
+.listTitle {
+  font-size: 1rem;
+  color: var(--purple-soft);
+  text-align: center;
+  margin-bottom: 0.4rem;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
 }
 
 .row {
-  text-align: left;
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  background: white;
+  border-radius: 999px;
+}
+
+.rank {
+  text-align: center;
+  font-weight: 600;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value {
+  font-weight: 700;
+  color: var(--pink);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  text-align: center;
+  color: var(--purple-soft);
 }

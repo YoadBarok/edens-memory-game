@@ -1,0 +1,103 @@
+/* Reusable building blocks; components pull them in with `composes`. */
+
+.panel {
+  background: var(--surface);
+  backdrop-filter: blur(6px);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.5rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0.55em 1.4em;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--pink), var(--lavender));
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 4px 0 #c45d9f;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.pill:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #c45d9f;
+}
+
+.pill:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #c45d9f;
+}
+
+.pill:disabled {
+  opacity: 0.6;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.35em 1em;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-weight: 600;
+}
+
+.screenTitle {
+  font-size: clamp(1.3rem, 4vw, 1.75rem);
+  font-weight: 700;
+  text-align: center;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  width: min(42vw, 230px);
+  padding: 1.25rem 1rem;
+  background: white;
+  border: 3px solid transparent;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+
+.choice:hover {
+  transform: translateY(-4px) rotate(-1.5deg);
+  border-color: var(--pink-soft);
+}
+
+.choice:nth-child(even):hover {
+  transform: translateY(-4px) rotate(1.5deg);
+}
+
+.choiceIcon {
+  font-size: clamp(2.5rem, 10vw, 4rem);
+  line-height: 1.1;
+}
+
+.choiceTitle {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.choiceHint {
+  font-size: 0.9rem;
+  color: var(--purple-soft);
+}

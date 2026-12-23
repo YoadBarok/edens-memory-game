@@ -1,8 +1,10 @@
-import { Circles } from "react-loader-spinner";
 import styles from "./Spinner.module.css";
 
 export const Spinner = () => (
-  <div className={styles.spinner} role="status" aria-label="Loading">
-    <Circles color="rgb(240, 172, 238)" />
+  <div className={styles.spinner} role="status">
+    <span className={styles.bunny} aria-hidden="true">
+      🐇
+    </span>
+    <span>Loading…</span>
   </div>
 );

@@ -1,20 +1,37 @@
 .form {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  gap: 0.6rem;
 }
 
 .label {
-  font-weight: bold;
-  line-height: 5vh;
-  margin: 1em 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
 }
 
 .input {
+  width: min(60vw, 220px);
+  padding: 0.5em 1em;
   text-align: center;
-  width: 25vw;
-  max-width: 300px;
-  height: 3vh;
-  font-size: 2.5vh;
+  border: 3px solid var(--pink-soft);
+  border-radius: 999px;
+  background: white;
+}
+
+.input:focus {
+  border-color: var(--pink);
+  outline: none;
+}
+
+.error {
+  color: #d6336c;
+  font-weight: 600;
 }

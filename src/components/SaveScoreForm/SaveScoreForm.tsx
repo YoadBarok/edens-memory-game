@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import shared from "../../styles/shared.module.css";
 import styles from "./SaveScoreForm.module.css";
 
 const MAX_NAME_LENGTH = 15;
@@ -26,21 +27,24 @@ export const SaveScoreForm = ({ onSave, isSaving }: Props) => {
   return (
     <form onSubmit={handleSubmit} className={styles.form}>
       <label htmlFor="player-name" className={styles.label}>
-        Enter your name:
+        You made the leaderboard! What's your name?
       </label>
-      <input
-        id="player-name"
-        className={styles.input}
-        autoFocus
-        maxLength={MAX_NAME_LENGTH}
-        type="text"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
-      <button type="submit" disabled={isSaving}>
-        {isSaving ? "Saving…" : "Save"}
-      </button>
-      {error && <p>{error}</p>}
+      <div className={styles.row}>
+        <input
+          id="player-name"
+          className={styles.input}
+          autoFocus
+          maxLength={MAX_NAME_LENGTH}
+          type="text"
+          placeholder="Your name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <button type="submit" className={shared.pill} disabled={isSaving}>
+          {isSaving ? "Saving…" : "Save"}
+        </button>
+      </div>
+      {error && <p className={styles.error}>{error}</p>}
     </form>
   );
 };

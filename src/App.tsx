@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { getTopTenScores } from "./api/scores";
 import { Board } from "./components/Board/Board";
+import { Confetti } from "./components/Confetti/Confetti";
 import { ErrorMessage } from "./components/ErrorMessage/ErrorMessage";
 import { GameModeSelector } from "./components/GameModeSelector/GameModeSelector";
 import { HighScores } from "./components/HighScores/HighScores";
@@ -12,13 +13,13 @@ import { Stats } from "./components/Stats/Stats";
 import { GAME_MODES } from "./constants/gameModes";
 import { useMemoryGame } from "./game/useMemoryGame";
 import { useAsync } from "./hooks/useAsync";
+import shared from "./styles/shared.module.css";
 import styles from "./App.module.css";
 
 function App() {
   const game = useMemoryGame();
-  const { state } = game;
+  const { state, reset: resetGame } = game;
   const highScores = useAsync(getTopTenScores);
-  const { reset: resetGame } = game;
   const { reload: reloadHighScores } = highScores;
 
   const startOver = useCallback(() => {
@@ -31,7 +32,7 @@ function App() {
       case "selectMode":
         if (highScores.isLoading) return <Spinner />;
         return (
-          <div className={styles.screen}>
+          <>
             <GameModeSelector onSelect={game.selectMode} />
             {highScores.data ? (
               <HighScores scores={highScores.data} />
@@ -41,25 +42,18 @@ function App() {
                 onRetry={reloadHighScores}
               />
             )}
-          </div>
+          </>
         );
 
       case "selectSize":
-        return (
-          <div className={styles.screen}>
-            <SizeSelector onSelect={game.selectSize} />
-          </div>
-        );
+        return <SizeSelector onSelect={game.selectSize} />;
 
       case "loading":
         return state.loadError ? (
-          <div className={styles.screen}>
-            <ResetButton onClick={startOver} />
-            <ErrorMessage
-              message={`Couldn't load the cards: ${state.loadError}`}
-              onRetry={game.retryLoad}
-            />
-          </div>
+          <ErrorMessage
+            message={`Couldn't load the cards: ${state.loadError}`}
+            onRetry={game.retryLoad}
+          />
         ) : (
           <Spinner />
         );
@@ -68,38 +62,56 @@ function App() {
       case "finishing":
         if (state.mode === null || state.size === null) return null;
         return (
-          <div className={styles.screen}>
-            <ResetButton onClick={startOver} />
+          <>
+            {state.mode === GAME_MODES.standard ? (
+              <Stats attempts={state.attempts} seconds={state.seconds} />
+            ) : (
+              <p className={shared.badge}>✨ Tap any card to peek!</p>
+            )}
             <Board
               cards={state.cards}
               size={state.size}
               mode={state.mode}
+              mismatchedIds={state.locked ? state.selected : []}
               celebrated={state.celebrated}
               onFlip={game.flip}
             />
-            {state.mode === GAME_MODES.standard && (
-              <Stats attempts={state.attempts} seconds={state.seconds} />
-            )}
-          </div>
+          </>
         );
 
       case "completed":
         if (state.size === null) return null;
         return (
-          <div className={styles.postGame}>
-            <ResetButton onClick={startOver} />
-            <Result
-              seconds={state.seconds}
-              attempts={state.attempts}
-              boardSize={state.size}
-              onSaved={startOver}
-            />
-          </div>
+          <Result
+            seconds={state.seconds}
+            attempts={state.attempts}
+            boardSize={state.size}
+            onSaved={startOver}
+          />
         );
     }
   };
 
-  return <div className={styles.app}>{renderScreen()}</div>;
+  // "finishing" shares the board screen, so it must not remount it.
+  const screenKey = state.phase === "finishing" ? "playing" : state.phase;
+
+  return (
+    <div className={styles.app}>
+      <header className={styles.header}>
+        <div>
+          {state.phase !== "selectMode" && <ResetButton onClick={startOver} />}
+        </div>
+        <h1 className={styles.title}>
+          <span aria-hidden="true">🧚 </span>
+          Eden's Memory Game
+        </h1>
+      </header>
+      <main key={screenKey} className={styles.main}>
+        {renderScreen()}
+      </main>
+      {state.phase === "completed" && <Confetti />}
+    </div>
+  );
 }
 
 export default App;
