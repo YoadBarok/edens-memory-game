@@ -10,6 +10,7 @@ import { ErrorMessage } from "./components/ErrorMessage/ErrorMessage";
 import { FamilyPhotosPanel } from "./components/FamilyPhotosPanel/FamilyPhotosPanel";
 import { GameModeSelector } from "./components/GameModeSelector/GameModeSelector";
 import { HighScores } from "./components/HighScores/HighScores";
+import { OwnerPage } from "./components/OwnerPage/OwnerPage";
 import { PhotoManager } from "./components/PhotoManager/PhotoManager";
 import { ResetButton } from "./components/ResetButton/ResetButton";
 import { Result } from "./components/Result/Result";
@@ -26,19 +27,23 @@ import { useFamilyPhotos } from "./photos/useFamilyPhotos";
 import shared from "./styles/shared.module.css";
 import styles from "./App.module.css";
 
-const PHOTO_MANAGER_HASH = "#/photos";
+type Page = "game" | "photos" | "families";
 
-/** True while the address ends in #/photos (the photo manager). */
-const usePhotoManagerRoute = () => {
-  const [active, setActive] = useState(
-    () => window.location.hash === PHOTO_MANAGER_HASH,
-  );
+const pageFromHash = (): Page => {
+  if (window.location.hash === "#/photos") return "photos";
+  if (window.location.hash === "#/families") return "families";
+  return "game";
+};
+
+/** #/photos is a family's photo manager, #/families the owner page. */
+const usePage = () => {
+  const [page, setPage] = useState(pageFromHash);
   useEffect(() => {
-    const update = () => setActive(window.location.hash === PHOTO_MANAGER_HASH);
+    const update = () => setPage(pageFromHash());
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
-  return active;
+  return page;
 };
 
 function App() {
@@ -48,7 +53,7 @@ function App() {
   const game = useMemoryGame({
     photos: photosReady && cardSet === "family" ? familyPhotos.photos : [],
   });
-  const isPhotoManager = usePhotoManagerRoute();
+  const page = usePage();
   const { state, reset: resetGame } = game;
   const highScores = useAsync(getTopTenScores);
   const { canInstall, install } = useInstallPrompt();
@@ -172,8 +177,10 @@ function App() {
           Eden's Memory Game
         </h1>
       </header>
-      <main key={isPhotoManager ? "photos" : screenKey} className={styles.main}>
-        {isPhotoManager ? <PhotoManager /> : renderScreen()}
+      <main key={page === "game" ? screenKey : page} className={styles.main}>
+        {page === "photos" && <PhotoManager />}
+        {page === "families" && <OwnerPage />}
+        {page === "game" && renderScreen()}
       </main>
       {state.phase === "completed" && <Confetti />}
     </div>

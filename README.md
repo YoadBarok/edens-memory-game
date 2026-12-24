@@ -8,11 +8,12 @@ A simple memory game made with love for my daughter Eden.
 
 ## Family photos
 
-The game can use family photos as cards, privately:
+Each family can play with its own photos, privately:
 
-- **Viewing:** tap **📸 Family photos** on the start screen and enter the family code once per phone. Then pick **📸 Family** above the board sizes. Photos are kept on the phone, so they work offline too. Without the code, nobody sees them.
-- **Adding and removing:** open the game with `#/photos` at the end of the address (for example https://edens-memory-game.vercel.app/#/photos) and enter the admin code. Photos are cropped to a square and shrunk on the phone before uploading.
-- A 4x4 board uses 8 photos and 6x6 uses 18; with fewer, the rest of the cards are emoji.
+- **Families** are created by the owner at `#/families` (for example https://edens-memory-game.vercel.app/#/families) with the owner code. Each family gets two codes, shown once: a **family code** for every phone, and a **photo manager code**.
+- **Viewing:** tap **📸 Family photos** on the start screen and enter the family code once per phone. Then pick **📸 Family** above the board sizes. Photos are kept on the phone, so they work offline too. Without a code, nobody sees any photos, and a family only ever sees its own.
+- **Adding and removing:** open `#/photos` and enter the photo manager code. Photos are cropped to a square and shrunk on the phone before uploading.
+- A 4x4 board uses 8 photos and 6x6 uses 18; with fewer, the rest of the cards are emoji. The leaderboard is shared by everyone.
 
 ## Install as an app
 
