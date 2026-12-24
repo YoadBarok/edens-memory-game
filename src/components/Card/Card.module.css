@@ -123,3 +123,14 @@
   background: #ece3ff;
   border-color: var(--lavender);
 }
+
+.front:has(.photo) {
+  overflow: hidden;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

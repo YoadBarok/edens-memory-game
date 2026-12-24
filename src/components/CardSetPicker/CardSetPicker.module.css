@@ -1,0 +1,24 @@
+.picker {
+  display: inline-flex;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 2px solid var(--pink-soft);
+  margin-bottom: 1rem;
+}
+
+.option {
+  font: inherit;
+  font-weight: 600;
+  border: none;
+  background: none;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.option[aria-checked="true"] {
+  background: linear-gradient(135deg, var(--pink), var(--lavender));
+  color: white;
+}

@@ -1,0 +1,44 @@
+.note {
+  margin: 0;
+  color: var(--purple-soft);
+  font-size: 0.95rem;
+}
+
+.link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.input {
+  font: inherit;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  border: 2px solid var(--pink-soft);
+  width: 11rem;
+}
+
+.error {
+  margin: 0;
+  color: #c2185b;
+}
