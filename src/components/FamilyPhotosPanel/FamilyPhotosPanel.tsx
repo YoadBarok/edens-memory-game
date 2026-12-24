@@ -21,7 +21,7 @@ export const FamilyPhotosPanel = ({ photos, onUnlock, onLock }: Props) => {
   if (photos.status === "ready") {
     return (
       <p className={styles.note}>
-        📸 {photos.photos.length} family photos ready{" "}
+        📸 {photos.familyName} · {photos.photos.length} photos ready{" "}
         <button type="button" className={styles.link} onClick={onLock}>
           Turn off
         </button>

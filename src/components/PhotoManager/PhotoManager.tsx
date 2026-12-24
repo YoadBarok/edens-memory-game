@@ -10,62 +10,65 @@ import { getErrorMessage } from "../../utils/errors";
 import shared from "../../styles/shared.module.css";
 import styles from "./PhotoManager.module.css";
 
-const TOKEN_KEY = "adminToken";
+const CODE_KEY = "photoManagerCode";
 
 type Photo = { id: string; url: string };
+type Loaded = { familyName: string; photos: Photo[] };
 
-/** Add and remove family photos (`/#/photos`). Needs the admin token. */
+/** A family adds and removes its photos (`/#/photos`), with its manager code. */
 export const PhotoManager = () => {
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
-  const [tokenInput, setTokenInput] = useState("");
-  const [photos, setPhotos] = useState<Photo[] | null>(null);
+  const [code, setCode] = useState(() => localStorage.getItem(CODE_KEY));
+  const [codeInput, setCodeInput] = useState("");
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async (adminToken: string) => {
+  const load = useCallback(async (managerCode: string) => {
     setError(null);
     try {
-      const ids = await listPhotos({ adminToken });
-      const loaded = await Promise.all(
+      const { familyName, ids } = await listPhotos({ managerCode });
+      const photos = await Promise.all(
         ids.map(async (id) => ({
           id,
-          url: URL.createObjectURL(await fetchPhoto(id, { adminToken })),
+          url: URL.createObjectURL(await fetchPhoto(id, { managerCode })),
         })),
       );
-      localStorage.setItem(TOKEN_KEY, adminToken);
-      setPhotos(loaded);
+      localStorage.setItem(CODE_KEY, managerCode);
+      setLoaded({ familyName, photos });
     } catch (err) {
       setError(getErrorMessage(err));
-      setPhotos(null);
-      localStorage.removeItem(TOKEN_KEY);
-      setToken(null);
+      setLoaded(null);
+      localStorage.removeItem(CODE_KEY);
+      setCode(null);
     }
   }, []);
 
   useEffect(() => {
-    if (token) void load(token);
-  }, [token, load]);
+    if (code) void load(code);
+  }, [code, load]);
 
   useEffect(
-    () => () => photos?.forEach((photo) => URL.revokeObjectURL(photo.url)),
-    [photos],
+    () => () =>
+      loaded?.photos.forEach((photo) => URL.revokeObjectURL(photo.url)),
+    [loaded],
   );
 
-  if (!token) {
+  if (!code) {
     const submit = (event: FormEvent) => {
       event.preventDefault();
-      if (tokenInput.trim()) setToken(tokenInput.trim());
+      if (codeInput.trim()) setCode(codeInput.trim());
     };
     return (
       <form className={styles.login} onSubmit={submit}>
         <h2 className={shared.screenTitle}>📸 Family photos</h2>
-        <label htmlFor="admin-token">Admin code</label>
+        <label htmlFor="manager-code">Photo manager code</label>
         <input
-          id="admin-token"
+          id="manager-code"
           type="password"
           className={styles.input}
-          value={tokenInput}
-          onChange={(event) => setTokenInput(event.target.value)}
+          value={codeInput}
+          onChange={(event) => setCodeInput(event.target.value)}
+          autoCapitalize="none"
         />
         <button type="submit" className={shared.pill}>
           Open
@@ -82,30 +85,42 @@ export const PhotoManager = () => {
     for (const [i, file] of list.entries()) {
       setStatus(`Uploading ${i + 1} of ${list.length}…`);
       try {
-        await uploadPhoto(await resizePhoto(file), token);
+        await uploadPhoto(await resizePhoto(file), code);
       } catch (err) {
         setError(`${file.name}: ${getErrorMessage(err)}`);
       }
     }
     setStatus(null);
-    await load(token);
+    await load(code);
   };
 
   const remove = async (id: string) => {
     if (!window.confirm("Remove this photo?")) return;
     try {
-      await deletePhoto(id, token);
-      setPhotos(
-        (current) => current?.filter((photo) => photo.id !== id) ?? null,
+      await deletePhoto(id, code);
+      setLoaded(
+        (current) =>
+          current && {
+            ...current,
+            photos: current.photos.filter((photo) => photo.id !== id),
+          },
       );
     } catch (err) {
       setError(getErrorMessage(err));
     }
   };
 
+  const signOut = () => {
+    localStorage.removeItem(CODE_KEY);
+    setCode(null);
+    setLoaded(null);
+  };
+
   return (
     <section className={styles.manager}>
-      <h2 className={shared.screenTitle}>📸 Family photos</h2>
+      <h2 className={shared.screenTitle}>
+        📸 {loaded?.familyName ?? "Family"} photos
+      </h2>
       <p className={styles.hint}>
         A 4x4 board uses 8 photos, 6x6 uses 18. Photos are cropped to a square.
       </p>
@@ -122,11 +137,11 @@ export const PhotoManager = () => {
       </label>
       {status && <p>{status}</p>}
       {error && <p role="alert">{error}</p>}
-      {photos === null ? (
+      {loaded === null ? (
         <p>Loading…</p>
       ) : (
         <ul className={styles.grid} aria-label="Photos">
-          {photos.map((photo) => (
+          {loaded.photos.map((photo) => (
             <li key={photo.id} className={styles.item}>
               <img src={photo.url} alt="" className={styles.photo} />
               <button
@@ -141,9 +156,14 @@ export const PhotoManager = () => {
           ))}
         </ul>
       )}
-      <a href="#" className={styles.back}>
-        ← Back to the game
-      </a>
+      <div className={styles.footer}>
+        <a href="#" className={styles.back}>
+          ← Back to the game
+        </a>
+        <button type="button" className={styles.signOut} onClick={signOut}>
+          Sign out
+        </button>
+      </div>
     </section>
   );
 };

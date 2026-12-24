@@ -70,3 +70,19 @@
   color: var(--purple-soft);
   margin-top: 0.5rem;
 }
+
+.footer {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.signOut {
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--purple-soft);
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: 0.5rem;
+}

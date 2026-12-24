@@ -1,18 +1,29 @@
 import { apiClient } from "./client";
 
-/** Who is asking: viewers send the family code, the photo manager the admin token. */
-export type PhotoAccess = { familyCode: string } | { adminToken: string };
+/**
+ * Which family is asking: viewers send the family code, the family's photo
+ * manager its photo-manager code. The server finds the family from it.
+ */
+export type PhotoAccess = { familyCode: string } | { managerCode: string };
 
 const headersFor = (access: PhotoAccess) =>
   "familyCode" in access
     ? { "x-family-code": access.familyCode }
-    : { "x-admin-token": access.adminToken };
+    : { "x-family-admin-code": access.managerCode };
 
-export const listPhotos = async (access: PhotoAccess) => {
-  const { data } = await apiClient.get<{ id: string }[]>("/photos", {
-    headers: headersFor(access),
-  });
-  return data.map(({ id }) => id);
+export type FamilyPhotoList = { familyName: string; ids: string[] };
+
+export const listPhotos = async (
+  access: PhotoAccess,
+): Promise<FamilyPhotoList> => {
+  const { data } = await apiClient.get<{
+    family: { name: string };
+    photos: { id: string }[];
+  }>("/photos", { headers: headersFor(access) });
+  return {
+    familyName: data.family.name,
+    ids: data.photos.map(({ id }) => id),
+  };
 };
 
 export const fetchPhoto = async (id: string, access: PhotoAccess) => {
@@ -24,18 +35,18 @@ export const fetchPhoto = async (id: string, access: PhotoAccess) => {
   return data;
 };
 
-export const uploadPhoto = async (photo: Blob, adminToken: string) => {
+export const uploadPhoto = async (photo: Blob, managerCode: string) => {
   const form = new FormData();
   form.append("photo", photo, "photo.jpg");
   const { data } = await apiClient.post<{ id: string }>("/photos", form, {
-    headers: headersFor({ adminToken }),
+    headers: headersFor({ managerCode }),
     timeout: 60_000,
   });
   return data.id;
 };
 
-export const deletePhoto = async (id: string, adminToken: string) => {
+export const deletePhoto = async (id: string, managerCode: string) => {
   await apiClient.delete(`/photos/${id}`, {
-    headers: headersFor({ adminToken }),
+    headers: headersFor({ managerCode }),
   });
 };

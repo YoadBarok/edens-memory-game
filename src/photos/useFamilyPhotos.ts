@@ -11,23 +11,31 @@ import {
 } from "./photoCache";
 
 const CODE_KEY = "familyCode";
+/** Remembered for offline starts, when the server can't say. */
+const NAME_KEY = "familyName";
 
 export type FamilyPhotos =
   | { status: "locked"; error?: string }
   | { status: "loading" }
-  | { status: "ready"; photos: string[] };
+  | { status: "ready"; familyName: string; photos: string[] };
 
 const isWrongCode = (error: unknown) =>
   isAxiosError(error) && error.response?.status === 401;
 
-/** The photo ids to show: the server's list, or what's cached when offline. */
-const loadIds = async (familyCode: string) => {
+/** The family and photo ids to show: the server's, or the cached ones offline. */
+const loadList = async (familyCode: string) => {
   try {
-    const ids = await listPhotos({ familyCode });
-    void pruneCachedPhotos(ids);
-    return ids;
+    const list = await listPhotos({ familyCode });
+    localStorage.setItem(NAME_KEY, list.familyName);
+    void pruneCachedPhotos(list.ids);
+    return list;
   } catch (error) {
-    if (isAxiosError(error) && !error.response) return cachedPhotoIds();
+    if (isAxiosError(error) && !error.response) {
+      return {
+        familyName: localStorage.getItem(NAME_KEY) ?? "Family",
+        ids: await cachedPhotoIds(),
+      };
+    }
     throw error;
   }
 };
@@ -57,7 +65,7 @@ export const useFamilyPhotos = () => {
     setState({ status: "loading" });
     (async () => {
       try {
-        const ids = await loadIds(code);
+        const { familyName, ids } = await loadList(code);
         const results = await Promise.allSettled(
           ids.map((id) => loadPhoto(id, code)),
         );
@@ -68,7 +76,7 @@ export const useFamilyPhotos = () => {
         }
         if (!cancelled) {
           localStorage.setItem(CODE_KEY, code);
-          setState({ status: "ready", photos: urls });
+          setState({ status: "ready", familyName, photos: urls });
         }
       } catch (error) {
         if (cancelled) return;
@@ -93,6 +101,7 @@ export const useFamilyPhotos = () => {
 
   const lock = useCallback(() => {
     localStorage.removeItem(CODE_KEY);
+    localStorage.removeItem(NAME_KEY);
     void clearCachedPhotos();
     setCode(null);
     setState({ status: "locked" });
