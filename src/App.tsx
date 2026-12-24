@@ -1,10 +1,16 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getTopTenScores } from "./api/scores";
 import { Board } from "./components/Board/Board";
+import {
+  CardSetPicker,
+  type CardSet,
+} from "./components/CardSetPicker/CardSetPicker";
 import { Confetti } from "./components/Confetti/Confetti";
 import { ErrorMessage } from "./components/ErrorMessage/ErrorMessage";
+import { FamilyPhotosPanel } from "./components/FamilyPhotosPanel/FamilyPhotosPanel";
 import { GameModeSelector } from "./components/GameModeSelector/GameModeSelector";
 import { HighScores } from "./components/HighScores/HighScores";
+import { PhotoManager } from "./components/PhotoManager/PhotoManager";
 import { ResetButton } from "./components/ResetButton/ResetButton";
 import { Result } from "./components/Result/Result";
 import { SizeSelector } from "./components/SizeSelector/SizeSelector";
@@ -16,11 +22,33 @@ import { GAME_MODES } from "./constants/gameModes";
 import { useMemoryGame } from "./game/useMemoryGame";
 import { useAsync } from "./hooks/useAsync";
 import { useInstallPrompt } from "./hooks/useInstallPrompt";
+import { useFamilyPhotos } from "./photos/useFamilyPhotos";
 import shared from "./styles/shared.module.css";
 import styles from "./App.module.css";
 
+const PHOTO_MANAGER_HASH = "#/photos";
+
+/** True while the address ends in #/photos (the photo manager). */
+const usePhotoManagerRoute = () => {
+  const [active, setActive] = useState(
+    () => window.location.hash === PHOTO_MANAGER_HASH,
+  );
+  useEffect(() => {
+    const update = () => setActive(window.location.hash === PHOTO_MANAGER_HASH);
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+  return active;
+};
+
 function App() {
-  const game = useMemoryGame();
+  const familyPhotos = useFamilyPhotos();
+  const [cardSet, setCardSet] = useState<CardSet>("emoji");
+  const photosReady = familyPhotos.status === "ready";
+  const game = useMemoryGame({
+    photos: photosReady && cardSet === "family" ? familyPhotos.photos : [],
+  });
+  const isPhotoManager = usePhotoManagerRoute();
   const { state, reset: resetGame } = game;
   const highScores = useAsync(getTopTenScores);
   const { canInstall, install } = useInstallPrompt();
@@ -46,6 +74,11 @@ function App() {
                 onRetry={reloadHighScores}
               />
             )}
+            <FamilyPhotosPanel
+              photos={familyPhotos}
+              onUnlock={familyPhotos.unlock}
+              onLock={familyPhotos.lock}
+            />
             {canInstall && (
               <button type="button" className={shared.pill} onClick={install}>
                 📲 Install the app
@@ -55,7 +88,14 @@ function App() {
         );
 
       case "selectSize":
-        return <SizeSelector onSelect={game.selectSize} />;
+        return (
+          <>
+            {photosReady && (
+              <CardSetPicker value={cardSet} onChange={setCardSet} />
+            )}
+            <SizeSelector onSelect={game.selectSize} />
+          </>
+        );
 
       case "loading":
         return state.loadError ? (
@@ -132,8 +172,8 @@ function App() {
           Eden's Memory Game
         </h1>
       </header>
-      <main key={screenKey} className={styles.main}>
-        {renderScreen()}
+      <main key={isPhotoManager ? "photos" : screenKey} className={styles.main}>
+        {isPhotoManager ? <PhotoManager /> : renderScreen()}
       </main>
       {state.phase === "completed" && <Confetti />}
     </div>

@@ -1,0 +1,72 @@
+.login,
+.manager {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 36rem;
+}
+
+.input {
+  font: inherit;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  border: 2px solid var(--pink-soft);
+}
+
+.hint {
+  margin: 0;
+  color: var(--purple-soft);
+  text-align: center;
+}
+
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.grid {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.item {
+  position: relative;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 3px solid white;
+  box-shadow: var(--shadow);
+}
+
+.remove {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.4rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  border: none;
+  background: var(--purple);
+  color: white;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.back {
+  color: var(--purple-soft);
+  margin-top: 0.5rem;
+}

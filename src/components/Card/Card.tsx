@@ -1,3 +1,4 @@
+import { isPhotoFace } from "../../game/faces";
 import type { Card as CardModel } from "../../game/gameReducer";
 import styles from "./Card.module.css";
 
@@ -19,6 +20,7 @@ export const Card = ({
   onFlip,
 }: Props) => {
   const isFaceUp = card.status !== "hidden";
+  const isPhoto = isPhotoFace(card.image);
   const className = [
     styles.card,
     isFaceUp && styles.faceUp,
@@ -34,14 +36,21 @@ export const Card = ({
       type="button"
       className={className}
       disabled={disabled}
-      aria-label={isFaceUp ? card.image : "Hidden card"}
+      aria-label={
+        isFaceUp ? (isPhoto ? "Family photo" : card.image) : "Hidden card"
+      }
       onClick={() => onFlip(card.id)}
     >
       <span className={styles.inner} aria-hidden="true">
         <span className={`${styles.face} ${styles.back}`}>🐇</span>
         {/* Always rendered so the face stays visible while flipping back. */}
         <span className={`${styles.face} ${styles.front}`}>
-          {overlay ?? card.image}
+          {overlay ??
+            (isPhoto ? (
+              <img className={styles.photo} src={card.image} alt="" />
+            ) : (
+              card.image
+            ))}
         </span>
       </span>
     </button>

@@ -7,10 +7,16 @@ import { FALLBACK_IMAGES } from "../constants/fallbackImages";
 import { FINISH_STEP_MS, MISMATCH_DELAY_MS } from "../constants/timing";
 import { getErrorMessage } from "../utils/errors";
 import { createDeck } from "./deck";
+import { pickFaces } from "./faces";
 import { gameReducer, initialState } from "./gameReducer";
 
 /** Game state plus the side effects that drive it (fetching, timers). */
-export const useMemoryGame = () => {
+export const useMemoryGame = ({
+  photos = [],
+}: {
+  /** Family photo faces to use first (the 📸 card set); empty for emoji. */
+  photos?: readonly string[];
+} = {}) => {
   const [state, dispatch] = useReducer(gameReducer, initialState);
   const { phase, size, loadError, locked, celebrated } = state;
   const cardCount = state.cards.length;
@@ -26,7 +32,8 @@ export const useMemoryGame = () => {
       .catch(() => FALLBACK_IMAGES)
       .then((images) => {
         if (!cancelled) {
-          dispatch({ type: "DECK_LOADED", deck: createDeck(size, images) });
+          const faces = pickFaces(size, photos, images);
+          dispatch({ type: "DECK_LOADED", deck: createDeck(size, faces) });
         }
       })
       .catch((error: unknown) => {
@@ -37,6 +44,9 @@ export const useMemoryGame = () => {
     return () => {
       cancelled = true;
     };
+    // Photos are read when the deck is built; changing them later must not
+    // rebuild a game in progress.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, size, loadError]);
 
   // Register the game with the server on the first flip, so it can time it.

@@ -6,6 +6,14 @@ A simple memory game made with love for my daughter Eden.
 - **Eden's mode**: flip any card freely, with no score and no clock.
 - **Two players**: take turns; a found pair earns another turn, and the most pairs wins.
 
+## Family photos
+
+The game can use family photos as cards, privately:
+
+- **Viewing:** tap **📸 Family photos** on the start screen and enter the family code once per phone. Then pick **📸 Family** above the board sizes. Photos are kept on the phone, so they work offline too. Without the code, nobody sees them.
+- **Adding and removing:** open the game with `#/photos` at the end of the address (for example https://edens-memory-game.vercel.app/#/photos) and enter the admin code. Photos are cropped to a square and shrunk on the phone before uploading.
+- A 4x4 board uses 8 photos and 6x6 uses 18; with fewer, the rest of the cards are emoji.
+
 ## Install as an app
 
 The game is an installable web app (PWA). On Chrome, Edge or Android, use the **📲 Install the app** button on the start screen. On iPhone or iPad, open it in Safari and choose **Share → Add to Home Screen**. Once installed, it opens offline too: Eden's mode and two-player work without a connection, while the leaderboard needs one.
